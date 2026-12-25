@@ -1,0 +1,51 @@
+/* Кольори знято піпеткою зі скриншота макета. Шрифти, радіуси й відступи: оцінка на око. */
+:root {
+  --accent: #3fe0c5;
+  --accent-ink: #06231f;
+  --accent-text: var(--accent);
+  --accent-soft: color-mix(in srgb, var(--accent) 16%, var(--surface));
+
+  --rail: #0c0e14;
+  --surface: #12151d;
+  --main: #0e1118;
+  --raised: #1a1e29;
+  --active: #242a38;
+  --input: #0b0d13;
+  --deep: #090b10;
+  --line: #ffffff12;
+
+  --text: #f2f4fa;
+  --text-2: #b3bacb;
+  --text-3: #828a9e;
+
+  --blue: #45a8ff;
+  --violet: #9b7dff;
+  --pink: #ff6ba8;
+  --orange: #ff7a59;
+  --yellow: #f5b642;
+  --green: #35d07f;
+  --red: #f0444e;
+
+  --font: "Onest", "Segoe UI", system-ui, sans-serif;
+  --display: "Unbounded", "Segoe UI", system-ui, sans-serif;
+  --r-s: 8px;
+  --r-m: 10px;
+  --r-l: 14px;
+  --r-xl: 20px;
+
+  --w-rail: 72px;
+  --w-side: 264px;
+  --w-right: 280px;
+  --h-head: 54px;
+  --chat-size: 14px;
+}
+[data-theme="black"] {
+  --rail: #000; --surface: #070707; --main: #000; --raised: #141414;
+  --active: #202020; --input: #0a0a0a; --deep: #000; --line: #ffffff1a;
+}
+[data-theme="light"] {
+  --accent-text: color-mix(in srgb, var(--accent) 48%, #000);
+  --rail: #e2e6f0; --surface: #eef1f8; --main: #fff; --raised: #f1f3f9;
+  --active: #dce1ee; --input: #fff; --deep: #f6f7fb; --line: #1a20331f;
+  --text: #171b28; --text-2: #434b60; --text-3: #636b80;
+}

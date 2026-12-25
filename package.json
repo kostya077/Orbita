@@ -1,0 +1,21 @@
+{
+  "name": "orbita",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=24.7"
+  },
+  "scripts": {
+    "dev": "npm run build -w @orbita/api && concurrently -k -n api,web -c cyan,magenta \"npm run dev -w @orbita/api\" \"npm run dev -w @orbita/web\"",
+    "build": "npm run build -w @orbita/api && npm run build -w @orbita/web",
+    "typecheck": "npm run typecheck --workspaces",
+    "test": "npm run test --workspaces"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0",
+    "typescript": "^7.1.2"
+  }
+}

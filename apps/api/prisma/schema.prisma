@@ -1,0 +1,172 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ChannelType {
+  text
+  news
+  voice
+  forum
+}
+
+model User {
+  id              String         @id @default(uuid(7)) @db.Uuid
+  username        String         @unique
+  email           String         @unique
+  emailVerifiedAt DateTime?
+  passwordHash    String
+  name            String
+  status          String         @default("")
+  bio             String         @default("")
+  banner          String         @default("nebula")
+  color           String         @default("#9b7dff")
+  avatar          String         @default("")
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  tokens          RefreshToken[]
+  owned           Server[]
+  memberships     ServerMember[]
+  messages        Message[]
+  reactions       Reaction[]
+  reads           ChannelRead[]
+  files           File[]
+  invitations     Invitation[]
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  hash      String    @unique
+  familyId  String    @db.Uuid
+  userId    String    @db.Uuid
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  rotatedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([familyId])
+  @@index([userId])
+}
+
+model Server {
+  id          String         @id @default(uuid(7)) @db.Uuid
+  name        String
+  about       String         @default("")
+  icon        String         @default("mars")
+  banner      String         @default("mars")
+  ownerId     String         @db.Uuid
+  owner       User           @relation(fields: [ownerId], references: [id])
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  members     ServerMember[]
+  channels    Channel[]
+  roles       Role[]
+  invitations Invitation[]
+
+  @@index([ownerId])
+}
+
+model ServerMember {
+  serverId String   @db.Uuid
+  userId   String   @db.Uuid
+  joinedAt DateTime @default(now())
+  server   Server   @relation(fields: [serverId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([serverId, userId])
+  @@index([userId])
+}
+
+model Role {
+  id       String @id @default(uuid(7)) @db.Uuid
+  serverId String @db.Uuid
+  name     String
+  color    String
+  position Int
+  server   Server @relation(fields: [serverId], references: [id], onDelete: Cascade)
+
+  @@index([serverId])
+}
+
+model Channel {
+  id        String        @id @default(uuid(7)) @db.Uuid
+  serverId  String        @db.Uuid
+  type      ChannelType
+  name      String
+  topic     String        @default("")
+  locked    Boolean       @default(false)
+  position  Int
+  createdAt DateTime      @default(now())
+  server    Server        @relation(fields: [serverId], references: [id], onDelete: Cascade)
+  messages  Message[]
+  reads     ChannelRead[]
+
+  @@index([serverId, position])
+}
+
+model Invitation {
+  code        String   @id
+  serverId    String   @db.Uuid
+  createdById String   @db.Uuid
+  expiresAt   DateTime
+  createdAt   DateTime @default(now())
+  server      Server   @relation(fields: [serverId], references: [id], onDelete: Cascade)
+  createdBy   User     @relation(fields: [createdById], references: [id], onDelete: Cascade)
+
+  @@index([serverId])
+}
+
+model Message {
+  id        String     @id @default(uuid(7)) @db.Uuid
+  channelId String     @db.Uuid
+  authorId  String     @db.Uuid
+  nonce     String     @db.Uuid
+  text      String
+  createdAt DateTime   @default(now())
+  channel   Channel    @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  author    User       @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  reactions Reaction[]
+
+  @@unique([authorId, nonce])
+  @@index([channelId, createdAt, id])
+}
+
+model Reaction {
+  messageId String   @db.Uuid
+  userId    String   @db.Uuid
+  emoji     String
+  createdAt DateTime @default(now())
+  message   Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([messageId, userId, emoji])
+  @@index([userId])
+}
+
+model ChannelRead {
+  userId    String   @db.Uuid
+  channelId String   @db.Uuid
+  readAt    DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  channel   Channel  @relation(fields: [channelId], references: [id], onDelete: Cascade)
+
+  @@id([userId, channelId])
+  @@index([channelId])
+}
+
+model File {
+  id        String   @id @default(uuid()) @db.Uuid
+  ownerId   String   @db.Uuid
+  mime      String
+  data      Bytes
+  createdAt DateTime @default(now())
+  owner     User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@index([ownerId])
+}
